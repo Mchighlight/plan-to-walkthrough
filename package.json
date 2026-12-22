@@ -1,0 +1,23 @@
+{
+  "name": "plan-to-walkthrough",
+  "version": "0.1.0",
+  "description": "House plan + photos -> SketchUp -> Twinmotion renders -> walkthrough website. Agent-runnable guide and helper scripts.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "preflight": "sh scripts/preflight.sh",
+    "check-inputs": "node scripts/check-inputs.mjs",
+    "queue": "node scripts/queue.mjs",
+    "upscale": "node scripts/upscale.mjs",
+    "denoise": "node scripts/denoise.mjs",
+    "strip-exif": "node scripts/strip-exif.mjs",
+    "privacy-scan": "node scripts/privacy-scan.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

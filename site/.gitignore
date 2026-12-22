@@ -1,0 +1,10 @@
+node_modules/
+dist/
+public/media/
+public/icons/
+public/manifest.webmanifest
+demo-content/
+content/*
+!content/sources.example.json
+.private/
+test-output/

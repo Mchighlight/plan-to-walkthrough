@@ -1,0 +1,26 @@
+{
+  "$comment": "Edit this file to make the site yours. Rooms drive the 360 tour; sources map your renders to rooms (see content/sources.example.json).",
+  "title": "Virtual House Tour",
+  "shortName": "House Tour",
+  "description": "Walk through the house from your browser: 360° room views, a 3D walk-through, photos and a video.",
+  "eyebrow": "Virtual house tour",
+  "headline": "Come on in.",
+  "lede": "Look around every room in 360°, walk through the house in 3D, or browse the photos.",
+  "heroAlt": "The front of the house",
+  "colors": { "ink": "#1d3557", "accent": "#cfe3f0", "paper": "#f6f2ea" },
+  "noindex": true,
+  "port": 18790,
+  "sources": "content/sources.json",
+  "floors": { "1": "First floor", "2": "Second floor" },
+  "rooms": [
+    { "id": "front-porch", "name": "Front porch", "floor": 1, "links": [["living", 0]] },
+    { "id": "living", "name": "Living room", "floor": 1, "links": [["front-porch", 180], ["kitchen", 60], ["stairs", 120]] },
+    { "id": "kitchen", "name": "Kitchen", "floor": 1, "links": [["living", -120], ["dining", 60]] },
+    { "id": "dining", "name": "Dining room", "floor": 1, "links": [["kitchen", -120]] },
+    { "id": "stairs", "name": "Stairs", "floor": 1, "links": [["living", -60], ["upstairs-hall", 60]] },
+    { "id": "upstairs-hall", "name": "Upstairs hall", "floor": 2, "links": [["stairs", 180], ["bedroom-1", 0], ["bedroom-2", 90], ["bathroom", -90]] },
+    { "id": "bedroom-1", "name": "Bedroom 1", "floor": 2, "links": [["upstairs-hall", 180]] },
+    { "id": "bedroom-2", "name": "Bedroom 2", "floor": 2, "links": [["upstairs-hall", 180]] },
+    { "id": "bathroom", "name": "Bathroom", "floor": 2, "links": [["upstairs-hall", 180]] }
+  ]
+}

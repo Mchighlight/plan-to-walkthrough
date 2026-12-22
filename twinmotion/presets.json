@@ -1,0 +1,12 @@
+{
+  "$comment": "Starting values for render.mjs. White balance: a HIGHER temperature gives a WARMER image (it is the light the camera assumes). Tint + fights a green cast. Judge on the final render, not the viewport: finals read cooler than previews.",
+  "exterior_day": { "wb": 5600, "tint": 0, "bias": 0.5 },
+  "interior_south_or_west": { "wb": 5600, "tint": 0.04, "bias": 1.0 },
+  "interior_north_or_east": { "wb": 6500, "tint": 0.08, "bias": 1.2 },
+  "bathroom_white_tile": { "wb": 5000, "tint": 0.08, "bias": 1.3 },
+  "path_tracer_manual": { "wb": 5600, "tint": 0.04, "bias": 0.0, "note": "manual exposure; raise in 0.5 steps until walls read white but not blown" },
+  "lights": {
+    "room_fill_omni": { "kelvin": 3800, "intensity": "450-800" },
+    "wall_sconce": { "kelvin": 3000, "intensity": "120-150" }
+  }
+}

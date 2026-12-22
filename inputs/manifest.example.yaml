@@ -1,0 +1,75 @@
+# Inputs for one house. Copy to inputs/manifest.yaml (git-ignored) and fill it in.
+# Paths are relative to this folder. Put the files under inputs/ (also git-ignored).
+# required: true items must exist before the agent starts modelling.
+# Check it with: npm run check-inputs
+#
+# Keep the shape of this file (two-space indents, "- " list items, key: value).
+# The checker reads this simple YAML subset only.
+
+project:
+  name: My house            # used only on your computer; never published
+  units: imperial           # imperial (feet/inches) or metric
+  levels: 2                 # number of floors above ground
+
+house_plan:                 # REQUIRED
+  required: true
+  floor_plans:              # one per level, PDF or image, with a scale bar or written dimensions
+    - plans/level-1.pdf
+    - plans/level-2.pdf
+  scale_note: "1/4 in = 1 ft on the printed sheet"   # or "dimensions written on plan"
+  elevations:               # optional: front, back, left, right
+    - plans/elevations.pdf
+  roof_pitch: "8/12"        # optional; default 6/12 if not given
+  ceiling_heights:          # optional; defaults 9 ft first floor, 8 ft upper floors
+    level-1: "9 ft"
+    level-2: "8 ft"
+  window_door_schedule: ""  # optional: path to a schedule; default sizes are used if missing
+
+site_plan:                  # REQUIRED (a sketch with dimensions is fine)
+  required: true
+  file: plans/site-plan.pdf
+  shows:                    # tick what your site plan shows (true/false)
+    lot_shape: true
+    house_position_and_setbacks: true
+    driveway: true
+    walks_and_patios: true
+    north_arrow: true
+
+photos:                     # OPTIONAL but strongly recommended
+  required: false
+  exterior:                 # each side of the house, or of the lot if not built yet
+    - photos/exterior/front.jpg
+    - photos/exterior/back.jpg
+    - photos/exterior/left.jpg
+    - photos/exterior/right.jpg
+  interior:                 # each room, if built; otherwise leave empty
+    - photos/interior/
+  inspiration:              # if not built yet: pictures of looks you like (only your own or ones you may use)
+    - photos/inspiration/
+
+style:                      # REQUIRED: at least the house style
+  required: true
+  house_style: coastal      # e.g. coastal, modern farmhouse, craftsman, Mediterranean, mid-century, colonial, contemporary
+  exterior:
+    siding: "white lap siding"
+    trim: "white"
+    roof: "dark grey shingles"
+    front_door: "navy"
+  interior:
+    walls: "warm white"
+    floors: "light oak plank"
+    kitchen_cabinets: "white shaker"
+    counters: "white quartz"
+    metal_finish: "brushed brass"
+  furniture: "light, simple, linen sofas, rattan accents"   # free text; one line per room is fine
+  rooms_to_render:          # leave empty to render every room on the plan
+    - living
+    - kitchen
+    - primary-bedroom
+
+outputs:
+  stills_per_room: 1        # 1-3
+  panoramas: true           # one 360 per room
+  video: true               # walkthrough video
+  website: true
+  still_width: 1920         # render width; upscaled to 2560 after (see docs/lessons.md)

@@ -1,0 +1,13 @@
+{
+  "$comment": "Copy to content/sources.json (git-ignored). Paths are relative to renderRoot; renderRoot is relative to this file.",
+  "renderRoot": "../../renders",
+  "stills": [
+    { "src": "stills/exterior_front.png", "id": "exterior-front", "caption": "Front of the house", "kind": "exterior", "hero": true },
+    { "src": "stills/living.png", "id": "living", "caption": "Living room", "kind": "interior" }
+  ],
+  "panos": [
+    { "src": "360/living.jpg", "room": "living", "startYaw": 0, "links": [{ "to": "kitchen", "yaw": 60 }] }
+  ],
+  "video": { "src": "video/walkthrough.mp4", "posterAt": 3 },
+  "model": { "src": "web/house.glb", "spawn": { "x": 0, "y": 0, "z": 8, "yaw": 0 } }
+}

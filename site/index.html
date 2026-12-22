@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>%TITLE%</title>
+<meta name="description" content="%DESCRIPTION%">
+<meta name="theme-color" content="%INK%">
+%ROBOTS%
+<meta property="og:type" content="website">
+<meta property="og:title" content="%TITLE%">
+<meta property="og:description" content="%DESCRIPTION%">
+<meta property="og:image" content="%SITE_URL%media/share/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="%SITE_URL%">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="%SHORT_NAME%">
+<style>:root { --ink: %INK%; --sea: %ACCENT%; --sand: %PAPER%; }</style>
+<link rel="preload" as="image" href="%HERO_1280%" fetchpriority="high" imagesrcset="%HERO_SRCSET_SMALL%" imagesizes="100vw">
+</head>
+<body>
+<main id="home" class="home">
+  <picture class="hero">
+    <img src="%HERO_1280%" srcset="%HERO_SRCSET%" sizes="100vw" alt="%HERO_ALT%" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="hero-shade"></div>
+  <section class="intro">
+    <p class="eyebrow">%EYEBROW%</p>
+    <h1>%HEADLINE%</h1>
+    <p class="lede">%LEDE%</p>
+    <a class="btn primary" href="#tour" id="start">Start tour</a>
+    <nav class="more" aria-label="Other ways to see the house">
+      <a class="btn ghost" href="#walk">Walk in 3D</a>
+      <a class="btn ghost" href="#photos">Photos</a>
+      <a class="btn ghost" href="#video">Video</a>
+    </nav>
+  </section>
+</main>
+
+<section id="view" class="view" hidden>
+  <header class="bar">
+    <a class="icon-btn" href="#" aria-label="Back to start" id="back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </a>
+    <h2 id="view-title"></h2>
+    <div class="bar-actions" id="bar-actions"></div>
+    <button class="icon-btn" id="fullscreen" aria-label="Full screen" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+    </button>
+  </header>
+  <div id="stage" class="stage"></div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

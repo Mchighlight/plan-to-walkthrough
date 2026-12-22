@@ -1,0 +1,38 @@
+{
+  "name": "walkthrough-site",
+  "version": "1.0.0",
+  "description": "Static walkthrough site: photo gallery, 360 tour, video and 3D walk mode, driven by site.config.json.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "demo": "node scripts/make-demo.mjs && node scripts/ingest.mjs --sources demo-content/sources.json --force",
+    "ingest": "node scripts/ingest.mjs",
+    "model": "node scripts/model.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview",
+    "check": "node scripts/privacy-check.mjs",
+    "test": "node scripts/shots.mjs",
+    "test:all": "node scripts/test-all.mjs"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "@photo-sphere-viewer/core": "^5.15.1",
+    "@photo-sphere-viewer/gyroscope-plugin": "^5.15.1",
+    "@photo-sphere-viewer/virtual-tour-plugin": "^5.15.1",
+    "three": "^0.185.1",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "draco3dgltf": "^1.5.9",
+    "meshoptimizer": "^1.3.0",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.5"
+  }
+}
