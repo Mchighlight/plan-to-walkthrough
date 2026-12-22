@@ -3,7 +3,7 @@ import './style.css';
 // Each view is its own chunk, so the landing page stays light.
 const VIEWS = {
   tour: { title: '360° tour', load: () => import('./tour.js') },
-  walk: { title: 'Walk in 3D', load: () => import('./walk.js') },
+  explore: { title: '3D tour', load: () => import('./explore.js') },
   photos: { title: 'Photos', load: () => import('./gallery.js') },
   video: { title: 'Video', load: () => import('./video.js') },
 };
@@ -215,6 +215,40 @@ document.getElementById('back').addEventListener('click', (e) => {
 
 window.addEventListener('hashchange', route);
 route();
+
+// Esc leaves any view (an open photo closes first: the gallery handles that Esc itself).
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !view.hidden && !document.querySelector('.lightbox:not([hidden])')) {
+    goHome();
+  }
+});
+
+// The Play / Start button opens the 3D tour at its first point when the site has a house model,
+// otherwise the 360° room viewer. The second button offers the other one.
+const startBtn = document.getElementById('start');
+const altBtn = document.getElementById('alt-tour');
+const hasModel = (site) => !!site?.model?.parts?.length;
+startBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  getSite()
+    .then((site) => {
+      location.hash = hasModel(site) ? 'explore' : 'tour';
+    })
+    .catch(() => {
+      location.hash = 'tour';
+    });
+});
+getSite()
+  .then((site) => {
+    if (hasModel(site)) {
+      startBtn.href = '#explore';
+      altBtn.href = '#tour';
+      altBtn.textContent = '360° rooms';
+    } else {
+      altBtn.hidden = true;
+    }
+  })
+  .catch(() => {});
 
 // Warm the site data while the visitor reads the landing page.
 if ('requestIdleCallback' in window) {

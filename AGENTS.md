@@ -78,17 +78,17 @@ Read [docs/twinmotion.md](docs/twinmotion.md). Quit SketchUp first (`node sketch
 
 1. Import the `.skp` into a new Twinmotion project and save it as `work/twinmotion/house.tm`. This is the **main** project. Set the location and north, and a sun time that lights the front.
 2. Lighting: sun and sky outside. Inside, add real lights where the lamps and ceiling fixtures are (preset values in `twinmotion/presets.json`).
-3. Make a **room-only copy per room** with `node twinmotion/room-copy.mjs --main ... --copy work/twinmotion/room_<id>.tm --box '[...]'` (try `--dry-run` first). Keep the landscape so windows don't look out into a void.
+3. On a machine with less than about 64 GB of memory, make a **room-only copy per room** (with 64 GB or more, the whole house usually fits in one session; see docs/hardware.md): use `node twinmotion/room-copy.mjs --main ... --copy work/twinmotion/room_<id>.tm --box '[...]'` (try `--dry-run` first). Keep the landscape so windows don't look out into a void.
 4. Make every change for a room in its copy, and log each library item and material swap in `work/QUEUE.md`.
 
 - **Done:** each room to render has a copy that opens without a crash, and its items and swaps are logged.
 
 ## Stage 7 — Cameras
 
-- One or two stills per room. The camera stands at eye height, about **1.5 m (5 ft)** above the floor. Pick a lens around 24–28 mm equivalent, or a 60–75° field of view. Show the room's best wall plus a window. No camera inside a wall.
-- One 360° point per room, in the middle of the room at eye height.
-- A video path from the front door through the main rooms, about 3–5 s per segment.
-- **Done:** the person approves a low-resolution preview of each camera.
+- **Stills:** one or two per room. The camera stands at eye height, about **1.5 m (5 ft)** above the floor. Pick a lens around 24–28 mm equivalent, or a 60–75° field of view. Show the room's best wall plus a window. No camera inside a wall.
+- **Sweep points** (the 360s for the website's 3D tour, [docs/web-tour.md](docs/web-tour.md)): at eye height, at least one in the middle of each room; for a full tour, about one every 1.5–1.8 m plus doorways and the stairs (bottom, landing, top). Write each point down as `id, room, x, y, z, heading` in metres in the model's frame: the website needs the exact same positions.
+- **Video path:** from the front door through the main rooms, planned as **segments** (outside, then one per room or pair of rooms), about 3–5 s per camera move and 60–120 s in all.
+- **Done:** the person approves a low-resolution preview of each camera and the list of sweep points.
 
 ## Stage 8 — Render queue
 
@@ -109,18 +109,52 @@ Apply [docs/qa-checklist.md](docs/qa-checklist.md) to every landed render at ful
 
 - **Done:** the person approves the stills, and every queue row is `done`, `parked` or `cancelled`.
 
-## Stage 10 — 360° panoramas
+## Stage 10 — 360° panoramas (per room, right after its stills pass)
 
-- Create one panorama per room in that room's copy and export it as an equirectangular 2:1 image. If the exporter gives cube faces, stitch them first; `ffmpeg -vf v360=c3x2:e` works. Use the same white balance and exposure as the room's still.
-- Run QA on the panorama (seams, a black pole, color cast). Record the starting direction and the door directions for the site.
-- **Done:** a passing 360 for every room in the site's room list.
+Do a room's 360s while its room copy is still set up and its stills have just passed QA; don't save them all for the end.
 
-## Stage 11 — Video
+```sh
+node twinmotion/pano.mjs --dry-run --project work/twinmotion/room_kitchen.tm --media kitchen_360 \
+  --out work/renders/360 --name kitchen --create 3.0,-4.0,1.5,0     # read the schema warnings first
+node twinmotion/pano.mjs --project work/twinmotion/room_kitchen.tm --media kitchen_360 \
+  --out work/renders/360 --name kitchen --shot kitchen_360 --create 3.0,-4.0,1.5,0 --wb 5600 --bias 1.0
+```
 
-- Export the walkthrough at 1920×1080, 30 fps, from the **main** project if it opens safely. Otherwise use a lighter copy with the far landscape trimmed.
-- **Done:** the video plays from start to end with no black frames or jumps, and the person approves it.
+- `pano.mjs` is **untested against a live Twinmotion** (argument names are best guesses; it reads the tool schema first and tells you what to fix with `--args`). It uses the same fresh session, watchdog and memory log as the stills. The camera position must be the sweep point from stage 7, the same one the website uses. `--create` takes Twinmotion's frame (Z up); check the axis mapping with one test point first.
+- Render at 8192 × 4096 if the machine holds it (6144 × 3072 otherwise; 4096 × 2048 is the floor). Same white balance and exposure as the room's stills.
+- If six cube faces come out instead of one 2:1 image, stitch them with `scripts/cube2equi.mjs`.
+- Run the **360 QA list** ([docs/qa-checklist.md](docs/qa-checklist.md#360-panoramas)): eye height about 5 ft, no color cast, no glare or blown windows, no seam or black pole, no empty or failed props.
+- Check it in the site's 360 viewer (`npm run ingest && npm run dev`, open the room) before moving on.
+- **Done:** a passing 360 for every sweep point of the room, looked at in the viewer.
 
-## Stage 12 — Site build
+## Stage 11 — Merge back
+
+The room copies hold the finished rooms. The main project needs them too, for the exterior video and for the web model.
+
+1. **Back up** the main `.tm` and `.skp` first (dated copies in `work/backup/`).
+2. Bring each room's changes (library items, material swaps from `work/QUEUE.md`) into the main project, a room at a time, saving after each.
+3. **Measure** after each room: `node twinmotion/session.mjs memwatch` while it loads and settles. If peak GPU memory gets close to the machine's limit (docs/hardware.md), stop merging.
+4. **Fallback:** if the merged main project crashes or no longer loads, keep the main project as the exterior-only scene and use the room copies for everything inside (stills, 360s and the interior video segments). Write down which one is the source of truth for each room in `work/QUEUE.md`.
+5. Export the **web model** from the merged SketchUp model (or the main model plus room copies): glTF from SketchUp, FBX as a fallback, following the export spec in [docs/web-tour.md](docs/web-tour.md#what-the-render-side-must-deliver). Twinmotion library furniture can't be exported: stand in SketchUp or CC0 furniture.
+
+- **Done:** the main project opens without a crash (or the fallback is written down), the backup exists, and the web model GLB is exported.
+- On a machine with 64 GB or more, you may not need room copies or this stage at all (docs/hardware.md).
+
+## Stage 12 — Video (in segments)
+
+```sh
+node twinmotion/video.mjs --dry-run --project work/twinmotion/house.tm --media exterior --out work/renders/video --name 01_exterior
+node twinmotion/video.mjs --project work/twinmotion/house.tm --media exterior --out work/renders/video --name 01_exterior
+node twinmotion/video.mjs --project work/twinmotion/room_living.tm --media living --out work/renders/video --name 02_living
+node scripts/join-video.mjs --out work/renders/video/walkthrough.mp4 --min 60 --max 120 work/renders/video/0*.mp4
+```
+
+- 1920 × 1080, 30 fps. The exterior segment comes from the main project; each interior from its room copy (lighter, so it doesn't crash).
+- `video.mjs` is **untested against a live Twinmotion** (same schema-first checks as `pano.mjs`).
+- `join-video.mjs` scales and pads every segment to the same size and frame rate, cross-fades between them, drops audio and metadata, and checks the total length (60–120 s).
+- **Done:** the joined video plays from start to end with no black frames or jumps, and the person approves it.
+
+## Stage 13 — Site build
 
 Read [docs/site.md](docs/site.md).
 
@@ -129,12 +163,17 @@ cd site && npm install && npx playwright install chromium
 npm run test:all            # demo content: proves the toolchain works on this machine
 # then edit site.config.json (title, colors, rooms) and content/sources.json (your renders)
 npm run ingest && npm run build && npm run check && npm run serve
+# with the web model from stage 11 (listed as "model" in content/sources.json):
+npm run model && npm run ingest      # splits it, compresses it, enforces the size budgets
 ```
+
+- The 3D tour needs the model **and** the 360s at the same positions. Load the pilot (model + first 3–4 points) and check the glide holds walls in place before rendering every point ([docs/web-tour.md](docs/web-tour.md)).
+- Edit the guided tour route in `site.config.json` (`guidedTour.route`) with the person.
 
 - Put the person's own words (street, town, family names, builder and plan name) in `site/.private/deny.txt` so `npm run check` blocks them.
 - **Done:** `npm run check` passes and `SKIP_DEMO=1 npm run test:all` passes. The person has clicked through the local site on desktop and phone (same Wi-Fi: `npm run serve -- --host 0.0.0.0`, only if they agree).
 
-## Stage 13 — Deploy (only when the person says so)
+## Stage 14 — Deploy (only when the person says so)
 
 Follow [docs/deploy.md](docs/deploy.md). The person creates the host account and logs in (`npx vercel login`, `npx wrangler login` or GitHub). You run the build and the deploy command and give them the URL. Check that the URL does not contain their name or address.
 

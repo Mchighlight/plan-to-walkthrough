@@ -48,6 +48,23 @@ What we learned:
 - **Close SketchUp and browsers** while Twinmotion renders. Both use GPU memory.
 - Windows with a dedicated GPU behaves differently: VRAM is separate from RAM, so watch `nvidia-smi` (`node twinmotion/session.mjs mem`). The same habits apply: one heavy export per session, render at 1920 and upscale when VRAM is 8 GB or less.
 
+## What makes it faster (rough guidance)
+
+- **Speed comes from GPU render time, not from the number of agents.** One GPU runs one render app well, so one machine means one render app and one render lead. Extra agents help only with work that doesn't use the GPU: the website, docs and QA checks ([multi-agent-team.md](multi-agent-team.md)).
+- **Memory decides the workflow:**
+
+  | Memory (Mac unified, or PC RAM + VRAM) | Workflow |
+  |---|---|
+  | About 24 GB | Room-only copies, a fresh app session per render, 1920 + upscale, and a merge back at the end. Expect some crashes and retries. |
+  | 32–48 GB | Same steps, with fewer crashes; you can sometimes render small rooms straight from the main project. |
+  | 64 GB or more | The whole house in one session. No room copies and no merge back; renders and the video come straight from the main project. |
+
+- **A stronger GPU means faster renders**, and it makes the path tracer practical.
+- **Rough rule:** 64–128 GB with a strong GPU takes about **1/2 to 1/3 of the total time** of a 24 GB machine. The saving comes from skipping room copies, restarts, crash retries and the merge back, as well as from faster frames.
+- **To scale out, use several machines.** Each one runs its own render app with its own render lead, and the rooms are split between them. One coordinator checks everything, and one web lead builds the site. Merge the room changes back into one main project at the end, or give each machine a copy of the finished model before splitting the rooms.
+
+These numbers come from one project; your times depend on the house, the settings and the hardware.
+
 ## Disk budget
 
 | Item | Size |

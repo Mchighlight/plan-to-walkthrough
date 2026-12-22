@@ -8,7 +8,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 
-import { ROOT, loadDeny } from './lib.mjs';
+import { ROOT, loadDeny, loadConfig } from './lib.mjs';
 
 const DIST = path.resolve(ROOT, process.argv[2] || 'dist');
 const deny = loadDeny();
@@ -84,6 +84,24 @@ async function checkFile(p) {
 }
 
 await walk(DIST);
+
+// Size gate: the 3D tour model must stay inside the budgets (site.config.json model.budgets).
+try {
+  const m = JSON.parse(await fs.readFile(path.join(DIST, 'media', 'model', 'model.json'), 'utf8'));
+  const cfgB = loadConfig().model?.budgets || {};
+  const caps = { desktop: cfgB.desktop?.capMB ?? 40, phone: cfgB.phone?.capMB ?? 15 };
+  const desk = m.parts.reduce((a, p) => a + p.bytes, 0) / 1048576;
+  const phone = m.parts.reduce((a, p) => a + (p.mobileBytes || p.bytes), 0) / 1048576;
+  if (desk > caps.desktop) {
+    findings.push(`model: desktop files ${desk.toFixed(1)} MB over the ${caps.desktop} MB cap`);
+  }
+  if (phone > caps.phone) {
+    findings.push(`model: phone files ${phone.toFixed(1)} MB over the ${caps.phone} MB cap`);
+  }
+  console.log(`model size: desktop ${desk.toFixed(1)} MB (cap ${caps.desktop}), phone ${phone.toFixed(1)} MB (cap ${caps.phone})`);
+} catch {
+  // no model in this build
+}
 if (findings.length) {
   console.log(`PRIVACY CHECK FAILED (${findings.length}) in ${files} files:`);
   for (const f of findings) {

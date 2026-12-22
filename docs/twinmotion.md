@@ -43,24 +43,28 @@ Tools the scripts here use (2027.1): `OpenProject`, `SaveProject`, `ImportFile`,
 | `session.mjs` | `restart <project.tm>` (quit, settle, relaunch in background, wait for the server, open), `quit`, `alive` (process + no crash reporter + server answers), `mem` (GPU memory) |
 | `room-copy.mjs` | Copies the main project and strips the copy to one room box, keeping the landscape and nearby trees. Use `--dry-run` first. |
 | `render.mjs` | One still per fresh session: low viewport, exposure/white balance/no bloom on the camera, export at 1920 with a watchdog, GPU memory log, quit, Lanczos upscale, queue update |
+| `pano.mjs` | One 360 per fresh session at a sweep point: creates the panorama set if asked, same look settings as the stills, export with a watchdog, 2:1 check, metadata strip, queue update. **Untested against a live Twinmotion**: it reads the tool schemas first and warns about argument mismatches; run `--dry-run` first. |
+| `video.mjs` | One video segment per fresh session (exterior from the main project, interiors from room copies), with the same schema checks, watchdog and queue update. **Untested against a live Twinmotion.** Join the segments with `scripts/join-video.mjs`. |
+| `export-run.mjs` | Shared by the two above: schema lookup, argument check, export with watchdog |
 | `presets.json` | Starting white balance, tint and exposure values per room type, plus light values |
 
 ## Coordinates and units
 
 - Twinmotion works in metres (`...Meters` arguments). SketchUp uses inches internally; a `.skp` import converts.
 - An imported model's axes may not match SketchUp's (one horizontal axis can be flipped). Place one test object at a known corner and check before you place many.
-- OBJ files you write yourself may import in centimetres (scale 100), so check the size after import. Write vertex normals (`vn`) in OBJ files: without them, poles and degenerate faces can render as glowing artifacts.
+- OBJ files you write yourself: write them in **centimetres and import at scale 1**. A metre OBJ imported scaled ×100 looks right but reflects black in mirrors ([lessons.md](lessons.md#model-export-and-import-gotchas)). Write vertex normals (`vn`) in OBJ files: without them, poles and degenerate faces can render as glowing artifacts.
 
 ## Panoramas (360°)
 
-- Create a panorama set with one point per room, at eye height (about 1.5 m) near the middle of the room. Export it as an equirectangular 2:1 image if your version offers that.
+- Create a panorama set point at each sweep point (stage 7 in AGENTS.md), at eye height (about 1.5 m). Export it as an equirectangular 2:1 image if your version offers that: `twinmotion/pano.mjs`, right after the room's stills pass.
+- Render the 360s at 8192 × 4096 when the machine holds it; the website serves smaller copies.
 - If you get six cube faces instead, stitch them into an equirectangular image (`node scripts/cube2equi.mjs`; see its header for the face order) and check the seams.
 - Use the room's still settings (white balance, exposure, no bloom) on the panorama too.
 
 ## Video
 
 - Build the path from cameras (keyframes) through the main rooms, about 3–5 s per segment, at eye height and a steady walking speed.
-- Export at 1920×1080, 30 fps. The whole-house project is heavy, so export the video in its own fresh session with nothing else running.
+- Export at 1920×1080, 30 fps, **in segments**: the exterior from the main project, each interior from its room copy, each in its own fresh session (`twinmotion/video.mjs`). Then join them with `node scripts/join-video.mjs --out walkthrough.mp4 --min 60 --max 120 seg*.mp4` (60–120 s in all).
 
 ## Library assets
 

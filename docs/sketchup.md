@@ -51,4 +51,4 @@ agent ── writes a1.rb ──► work/su-queue/ ──► watcher.rb (inside 
 
 - Twinmotion 2027.1 imports `.skp` directly (File > Import, or the `ImportFile` MCP tool). Re-importing after SketchUp changes updates the model, but check that items you added in Twinmotion survived.
 - **Quit SketchUp before rendering** (`node sketchup/su.mjs quit`) to free GPU memory.
-- For the website's walk mode, export a GLB: File > Export > 3D Model > glTF Binary (.glb), then `npm run model` in `site/`. Name walkable-through objects so their names contain `door`, `curtain`, `plant`, `tree` or `lamp`. Walk mode doesn't treat those as walls.
+- For the website's 3D tour, export a GLB after merge-back: File > Export > 3D Model > glTF Binary (.glb); FBX is the fallback (convert it with Blender). Follow the export spec in [web-tour.md](web-tour.md#what-the-render-side-must-deliver): top-level groups `SHELL`, `F1`, `F2`, `EXTERIOR`, `MARKERS`; `ROOM_<id>` and `SPAWN_floor<N>` markers; ceilings included. Then run `npm run model` in `site/`.

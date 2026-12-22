@@ -248,21 +248,14 @@ async function video() {
 }
 
 // ---------- model ----------
+// Reads public/media/model/model.json, written by "npm run model".
 async function model() {
-  const out = path.join(OUT, 'model', 'house.glb');
-  if (!(await exists(out))) {
+  const file = path.join(OUT, 'model', 'model.json');
+  if (!cfg.model || !(await exists(file))) {
     return null;
   }
-  const st = await fs.stat(out);
-  const mobile = path.join(OUT, 'model', 'house-mobile.glb');
-  const hasMobile = await exists(mobile);
-  return {
-    url: 'media/model/house.glb',
-    bytes: st.size,
-    mobileUrl: hasMobile ? 'media/model/house-mobile.glb' : null,
-    mobileBytes: hasMobile ? (await fs.stat(mobile)).size : null,
-    spawn: cfg.model?.spawn || null,
-  };
+  const m = JSON.parse(await fs.readFile(file, 'utf8'));
+  return { parts: m.parts };
 }
 
 // ---------- web app manifest ----------
@@ -297,6 +290,8 @@ const site = {
   rooms: await panos(),
   video: await video(),
   model: await model(),
+  // Guided 3D tour: the route as a data list (see site.config.json "guidedTour").
+  guidedTour: site_cfg.guidedTour || null,
 };
 await fs.writeFile(path.join(OUT, 'site.json'), JSON.stringify(site, null, 1));
 const ready = site.rooms.filter((r) => r.ready).length;

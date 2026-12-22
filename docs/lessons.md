@@ -19,6 +19,16 @@ These come from rendering a full two-story furnished house on a 24 GB Apple sili
 13. **SketchUp scripts: commit, never abort.** In a long-lived SketchUp, an `abort_operation` in one script's error handler rolled back the changes of *earlier* scripts that were still in memory. Rescue with `commit_operation`, make scripts idempotent (erase and rebuild a named group), and after any error compare the model with the last save.
 14. **Start SketchUp with the watcher every time.** On macOS, opening a `.skp` while SketchUp is closed starts SketchUp *without* your startup script, and queued scripts then wait forever. `sketchup/su.mjs launch` handles this.
 
+15. **A fresh Twinmotion session per room, not just per export.** Opening one room copy after another in the same session piles up memory until a later export crashes. Quit and relaunch between rooms, even when nothing has failed yet.
+16. **Merge back carefully.** Back up the main project, bring rooms back one at a time, and measure GPU memory after each (stage 11 in AGENTS.md). If the merged project gets too heavy, keep the room copies as the source for interiors instead.
+
+## Model export and import gotchas
+
+- **OBJ: write it in centimetres and import it at scale 1.** An OBJ written in metres and imported scaled up 100× renders fine in stills, but mirrors and glossy surfaces reflect it as black: the reflection data doesn't scale with the import. Re-export at the right units instead of scaling in the importer.
+- **Twinmotion library furniture can't be exported** (to glTF, FBX or anything else). For the website model, furnish in SketchUp, or use CC0 stand-ins from 3D Warehouse or Poly Haven (no sign-in needed), placed to match the renders.
+- **The web model must be in the cameras' frame.** Export from the same SketchUp model the renders came from, after merge-back, and don't move, re-center or rescale it afterwards. One wrong origin and every 360 sits in the wrong place in the 3D tour.
+- **Include ceilings in the web model.** The 3D tour projects the 360s onto the model's surfaces; without a ceiling, the top of each 360 has nowhere to land.
+
 ## GPU out of memory: what it looks like and what to do
 
 - **Symptoms:** Twinmotion quits during an export or while opening a project; a crash reporter window appears; on Mac the log shows a Metal command buffer error (out of memory); on Windows, a "GPU crashed" or "D3D device lost" dialog.

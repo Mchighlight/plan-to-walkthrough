@@ -12,6 +12,19 @@
   "port": 18790,
   "sources": "content/sources.json",
   "floors": { "1": "First floor", "2": "Second floor" },
+  "guidedTour": {
+    "$comment": "The Play button in the 3D tour visits these stops in order. dwell = seconds at each stop; turn = degrees of slow look-around. Leave it out to visit every room with a 360 in the order of 'rooms'.",
+    "dwell": 7,
+    "turn": 70,
+    "route": [
+      { "room": "front-porch", "caption": "Welcome. This is the front of the house." },
+      { "room": "living", "caption": "The living room, just inside the front door." },
+      { "room": "kitchen", "caption": "The kitchen, open to the living room." },
+      { "room": "stairs", "caption": "The stairs up to the bedrooms." },
+      { "room": "upstairs-hall", "caption": "Upstairs: the landing at the top of the stairs." },
+      { "room": "bedroom-1", "caption": "Bedroom 1 at the back of the house.", "dwell": 9 }
+    ]
+  },
   "rooms": [
     { "id": "front-porch", "name": "Front porch", "floor": 1, "links": [["living", 0]] },
     { "id": "living", "name": "Living room", "floor": 1, "links": [["front-porch", 180], ["kitchen", 60], ["stairs", 120]] },

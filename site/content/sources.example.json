@@ -9,5 +9,5 @@
     { "src": "360/living.jpg", "room": "living", "startYaw": 0, "links": [{ "to": "kitchen", "yaw": 60 }] }
   ],
   "video": { "src": "video/walkthrough.mp4", "posterAt": 3 },
-  "model": { "src": "web/house.glb", "spawn": { "x": 0, "y": 0, "z": 8, "yaw": 0 } }
+  "model": { "src": "web/house.glb" }
 }

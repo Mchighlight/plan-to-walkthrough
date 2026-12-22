@@ -88,6 +88,6 @@ This assumes `site/public/media/` (your ingested renders) is committed to that r
 
 ## After deploying
 
-- Open the URL on a desktop and a phone: the tour, walk mode, photos and video.
+- Open the URL on a desktop and a phone: the 3D tour, the 360 viewer, photos and video.
 - Check the URL and the page source for anything personal (`curl -s <url> | grep -i <your street>`).
 - To take it down: delete the project in the host's dashboard. A deleted deployment may stay in caches for a short while.

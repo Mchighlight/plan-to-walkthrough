@@ -27,11 +27,30 @@ Open the render **at full size**: problems hide in thumbnails. Check every line.
 - [ ] **Room reads right.** It's the room it claims to be, the main feature is in view (kitchen island, bed and headboard, vanity), and the doors and windows match the plan.
 - [ ] **Window view.** Windows show landscape or sky, not a black or navy void.
 
-## 360° panoramas (extra)
+## 360° panoramas
+
+Check every 360 at full size **and** in the site's 360 viewer (look all the way up and down).
 
 - [ ] 2:1 aspect ratio; no visible seams where cube faces meet; the floor and ceiling poles are clean, with no black spot.
+- [ ] **Eye height** about 1.5 m (5 ft): the horizon sits on the middle line, and furniture doesn't tower or shrink.
+- [ ] **No color cast:** white walls read white or warm white, not green, blue or pink. Same white balance and exposure as the room's stills.
+- [ ] **No glare:** windows aren't blown to pure white, lights don't bloom or flare, no lens dirt.
+- [ ] **No empty or failed props:** no grey placeholder boxes, missing textures, floating furniture, or furniture cut by a wall. Look behind the camera too: a 360 shows everything.
+- [ ] The camera isn't inside or touching anything (a chair back filling the bottom, a wall inches away).
 - [ ] The starting view faces something good (usually the main window or the room's feature).
-- [ ] Same white balance and exposure as the room's still.
+- [ ] **Position:** it was taken at the sweep point written down in stage 7 (the 3D tour depends on it).
+
+## 3D tour
+
+Check on a desktop and a phone, with the real model and 360s (`npm run model && npm run ingest && npm run serve`).
+
+- [ ] **Alignment:** during a glide, walls, door frames and furniture stay put; nothing swims, doubles or slides. If they move, the point positions or the model frame are off.
+- [ ] Clicking the floor anywhere in a room goes to a point in that room; clicking through a doorway goes through it, never through a wall.
+- [ ] Every room can be reached by clicking, and the stairs work both ways.
+- [ ] The dollhouse shows each floor cleanly when cut (no ceiling slabs floating, no missing walls), and the floor plan is readable.
+- [ ] The guided tour visits every stop in a sensible order, the captions are right, and any click takes control back.
+- [ ] `npm run model` reports both builds under the target sizes; the first view loads in a few seconds on a phone on Wi-Fi.
+- [ ] Back arrow, browser Back and Esc leave the tour, in full screen too.
 
 ## Video (extra)
 

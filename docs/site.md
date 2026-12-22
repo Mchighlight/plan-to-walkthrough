@@ -1,6 +1,15 @@
 # The walkthrough website
 
-`site/` is a static website: a landing page, a 360° room tour, a 3D walk mode, a photo gallery and a video. It works on desktop and phone (touch, joystick, gyroscope, add-to-home-screen app) and needs no server code. It's built with Vite, three.js and Photo Sphere Viewer (all MIT-licensed).
+`site/` is a static website with:
+- a landing page;
+- a **3D tour** like commercial 3D tour viewers: sweep points, glides, dollhouse, floor plan and a guided tour ([web-tour.md](web-tour.md));
+- a 360° room viewer;
+- a photo gallery;
+- a video.
+
+It works on desktop and phone (touch, gyroscope, add-to-home-screen app) and needs no server code. It's built with Vite, three.js, three-mesh-bvh and Photo Sphere Viewer (all MIT-licensed).
+
+The landing page's **Start the tour** button opens the 3D tour at its first stop when the site has a house model, and the 360 viewer otherwise.
 
 ## Try it with demo content
 
@@ -8,11 +17,17 @@
 cd site
 npm install
 npx playwright install chromium      # the tests' own browser; never your normal Chrome
-npm run test:all                     # demo content -> build -> privacy check -> 60+ browser checks
+npm run test:all                     # two passes (without and with the demo model), 120+ browser checks
+npm run demo:model                   # demo content with the two-floor demo model (3D tour on)
 npm run serve                        # http://127.0.0.1:18790/
 ```
 
-The demo content is drawn by code: flat illustrations, ray-cast box rooms for the 360s, a short ffmpeg video and a box GLB. It holds no photos and nothing downloaded.
+The demo content is drawn by code:
+- flat illustrations;
+- 360s ray-cast inside a small two-floor box model (so they line up with it in the 3D tour);
+- a short ffmpeg video.
+
+It holds no photos and nothing downloaded.
 
 ## Make it yours
 
@@ -21,15 +36,16 @@ The demo content is drawn by code: flat illustrations, ray-cast box rooms for th
    - `stills`: `{ "src", "id", "caption", "kind": "exterior"|"interior", "hero": true }`. The hero becomes the landing image, the share preview and the app icon.
    - `panos`: `{ "src", "room", "startYaw", "links": [{ "to", "yaw" }] }`, one equirectangular 2:1 image per room.
    - `video`: `{ "src", "posterAt": seconds }`.
-   - `model` (optional): `{ "src": "house.glb", "spawn": { "x", "y", "z", "yaw" } }`, then `npm run model`. Without it, walk mode shows a simple preview house.
+   - `model` (optional): `{ "src": "house.glb" }`, then `npm run model`. This turns on the 3D tour; the model must follow the export spec in [web-tour.md](web-tour.md).
+   - Also set `guidedTour` in `site.config.json`: the guided tour's route as a list of `{ "room", "caption" }`.
 3. **`site/.private/deny.txt`** (git-ignored): one word or phrase per line that must never appear on the site, such as your street, town, family names, builder, plan name or a personal domain.
 4. Build and check:
 
 ```sh
 npm run ingest     # renders -> public/media (neutral file names, every size, no metadata)
-npm run model      # only if you have a GLB
+npm run model      # only if you have a GLB: splits it, compresses it, fails over budget
 npm run build
-npm run check      # privacy check of dist/: deny words, image/video metadata
+npm run check      # privacy check of dist/: deny words, image/video metadata, model size caps
 SKIP_DEMO=1 npm run test:all
 ```
 
@@ -44,12 +60,23 @@ Open `http://127.0.0.1:18790/?edit=1#tour/<room-id>` and click where a door is: 
 - Video: H.264 at 1080p and 720p with `+faststart`, metadata removed, and a poster frame.
 - Writes `public/media/site.json` (the list the pages read) and `public/manifest.webmanifest`.
 
-## Walk mode notes
+## 3D tour notes
 
-- Meshes whose names contain door, tree, plant, curtain or lamp don't block walking, so a closed door can be walked through.
-- `?debug` exposes `window.__walk` for tests. `G` toggles ghost mode (walk through walls; Q/E down/up).
-- Keep the GLB small: `npm run model` compresses geometry (meshopt) and textures (WebP, 2048 desktop / 1024 phone) and scrubs names and extras.
+- How it works, what the model must contain, budgets and testing: [web-tour.md](web-tour.md).
+- There is no free keyboard walking: visitors move between the points where 360s were rendered, so every view is a finished render.
+- `?debug` exposes `window.__explore` for tests.
 
 ## Tests
 
-`npm run test` runs Playwright with its bundled Chromium against the preview server, at a desktop size and a phone size. It covers the landing page, opening the tour, the room drawer, hotspots, walking and wall collision, stairs, always being able to leave walk mode (back arrow, browser Back, Esc, full screen), the photo grid and lightbox, the video page, missing-file fallbacks, refresh when the page comes back into view, and the manifest and share tags. Screenshots land in `site/test-output/`.
+`npm run test:all` runs Playwright with its bundled Chromium against the preview server, at a desktop size and a phone size, in two passes.
+
+`npm run test` (no model) covers:
+- the landing page, the 360 viewer, the room drawer and hotspots;
+- always being able to leave a view: back arrow, browser Back/Forward, a direct link, Esc, full screen;
+- the photo grid and lightbox, and the video page;
+- missing-file fallbacks, and refresh when the page comes back into view;
+- the manifest and share tags.
+
+`npm run test:model` (with a model) covers the 3D tour; see [web-tour.md](web-tour.md#testing).
+
+Screenshots land in `site/test-output/`.

@@ -37,7 +37,12 @@
 | `npm run ingest` says there's no source map | Copy `content/sources.example.json` to `content/sources.json` and point it at your renders. |
 | Port 18790 is in use | `PORT=18791 npm run serve`, or change `port` in `site.config.json`. |
 | Playwright can't find a browser | `npx playwright install chromium`. |
-| The walk-mode tests fail with your own model | They use the preview house layout. With your own GLB, the tests only check that walk mode loads; walk it by hand. |
+| The 3D tour tests fail with your own model | The click-to-glide checks use the demo model's layout. Run `DEMO_MODEL=0 npm run test:model` and click through by hand. |
+| 3D tour: walls swim or double during a glide | The 360 positions and the model don't match. Check the model's frame (metres, Y-up, same origin as the renders) and the `ROOM_` marker positions against the stage 7 point list. |
+| 3D tour: a click goes nowhere | No sweep point is in sight from where you stand (a wall is in the way). Add a point at the doorway. |
+| `npm run model` fails "OVER BUDGET" | Decimate heavy meshes first (`site/scripts/blender-decimate.py`), drop far trees and small props, or raise the budget in `site.config.json` on purpose. |
+| Twinmotion furniture is missing from the web model | Library furniture can't be exported. Use SketchUp or CC0 stand-ins ([lessons.md](lessons.md#model-export-and-import-gotchas)). |
+| Mirrors render black after an OBJ import | The OBJ was scaled on import. Re-export it in centimetres and import at scale 1. |
 | `npm run check` fails | It found a deny word or image metadata in `dist/`. Fix the caption or file, then re-run ingest and build. |
 | The site is blank on GitHub Pages | Use the built `dist/` contents, not the source. Paths are relative, so any sub-folder works. |
 

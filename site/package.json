@@ -1,11 +1,12 @@
 {
   "name": "walkthrough-site",
   "version": "1.0.0",
-  "description": "Static walkthrough site: photo gallery, 360 tour, video and 3D walk mode, driven by site.config.json.",
+  "description": "Static walkthrough site: 3D tour, 360 viewer, photo gallery and video, driven by site.config.json.",
   "type": "module",
   "private": true,
   "scripts": {
     "demo": "node scripts/make-demo.mjs && node scripts/ingest.mjs --sources demo-content/sources.json --force",
+    "demo:model": "node scripts/make-demo.mjs --with-model && node scripts/model.mjs demo-content/model/demo-house.glb && node scripts/ingest.mjs --sources demo-content/sources.json --force",
     "ingest": "node scripts/ingest.mjs",
     "model": "node scripts/model.mjs",
     "dev": "vite",
@@ -13,6 +14,7 @@
     "serve": "vite preview",
     "check": "node scripts/privacy-check.mjs",
     "test": "node scripts/shots.mjs",
+    "test:model": "node scripts/shots-model.mjs",
     "test:all": "node scripts/test-all.mjs"
   },
   "engines": {

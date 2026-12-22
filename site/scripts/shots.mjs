@@ -1,9 +1,10 @@
 // Playwright test with the bundled Chromium (never channel "chrome").
-// Screens every view on a desktop and a phone profile, checks walking,
-// wall collision and stairs, and fails on page errors.
+// Screens every view on a desktop and a phone profile (site without a house model), checks
+// that visitors can always leave a view, and fails on page errors.
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import { loadConfig } from './lib.mjs';
+import { exitTests } from './exit-tests.mjs';
 
 const CFG = loadConfig();
 const BASE = process.env.BASE || `http://127.0.0.1:${process.env.PORT || CFG.port || 18790}/`;
@@ -80,161 +81,24 @@ for (const [pname, opts] of Object.entries(PROFILES)) {
     check(`${pname} hotspot click moves room`, title3 !== JUMP.name, title3);
   }
 
-  // Walk
-  await page.goto(BASE + '?debug#walk', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.__walk, null, { timeout: 20000 });
-  await sleep(1500);
-  await shot('4-walk-outside');
-  // These moves use the built-in preview house layout. With your own model, set
-  // the spawn in the source map and check walking by hand (or adapt these numbers).
-  if (!SITE.model) {
-    await page.evaluate(() => window.__walk.place(5.55, 0, 18, 0)); // in line with the front door
-    await sleep(300);
-    const p0 = await page.evaluate(() => window.__walk.pos());
-    if (pname === 'desktop') {
-      await page.keyboard.down('KeyW');
-      await page.waitForFunction(() => window.__walk.pos().z < 9.0, null, { timeout: 45000 }).catch(() => {});
-      await sleep(6000); // keep pushing into the inside wall
-      await page.keyboard.up('KeyW');
-    } else {
-      // Push the joystick up with pointer events.
-      await page.evaluate(() => {
-        const s = document.querySelector('.stick');
-        const r = s.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-        const opt = (y) => ({ pointerId: 7, pointerType: 'touch', clientX: cx, clientY: y, bubbles: true, isPrimary: true });
-        s.dispatchEvent(new PointerEvent('pointerdown', opt(cy)));
-        s.dispatchEvent(new PointerEvent('pointermove', opt(cy - 40)));
-        window.__stickUp = () => s.dispatchEvent(new PointerEvent('pointerup', opt(cy - 40)));
-      });
-      await page.waitForFunction(() => window.__walk.pos().z < 9.0, null, { timeout: 40000 }).catch(() => {});
-      await sleep(6000);
-      await page.evaluate(() => window.__stickUp());
-    }
-    const p1 = await page.evaluate(() => window.__walk.pos());
-    check(`${pname} walks forward through the front door`, p1.z < 9.0, `z ${p0.z.toFixed(2)} -> ${p1.z.toFixed(2)}`);
-    check(`${pname} wall stops the walk`, p1.z > 5.1, `stopped at z ${p1.z.toFixed(2)} (wall at 5.15)`);
-    // Look around inside the front room for the screenshot.
-    await page.evaluate(() => window.__walk.place(1.2, 0, 9.3, -0.75));
-    await sleep(1200);
-    await shot('5-walk-inside');
+  // The landing's Start button: with no model it opens the 360 viewer.
+  await page.goto(BASE + '?debug', { waitUntil: 'networkidle' });
+  await page.click('#start');
+  await page.waitForSelector('.psv-container', { timeout: 15000 });
+  check(`${pname} Start opens the 360 viewer (no model)`, page.url().includes('#tour'), page.url().split('#')[1]);
+  check(`${pname} no 3D tour button without a model`, await page.locator('#alt-tour').isHidden());
 
-    // Stairs: start at the foot of the stair, walk up.
-    await page.evaluate(() => window.__walk.place(11.3, 0, 9.55, 0));
-    if (pname === 'desktop') {
-      await page.keyboard.down('KeyW');
-      await page.waitForFunction(() => window.__walk.pos().y > 2.7, null, { timeout: 40000 }).catch(() => {});
-      await sleep(800);
-      await page.keyboard.up('KeyW');
-      const p2 = await page.evaluate(() => window.__walk.pos());
-      check(`${pname} climbs the stairs`, p2.y > 2.7, `y ${p2.y.toFixed(2)}, z ${p2.z.toFixed(2)}`);
-      await page.keyboard.down('ArrowLeft');
-      await sleep(900);
-      await page.keyboard.up('ArrowLeft');
-      await shot('6-walk-upstairs');
-    }
-  } else {
-    check(`${pname} walk mode loads your model`, await page.evaluate(() => !!window.__walk.pos()));
-  }
-
-  // ---------- Leaving walk mode (visitors must never get stuck in walk mode) ----------
-  const homeShown = () => page.evaluate(() => !document.getElementById('home').hidden && document.getElementById('view').hidden);
-  const tapOrClick = (sel) => (pname === 'phone' ? page.tap(sel) : page.click(sel));
-  const arrowOnTop = () => page.evaluate(() => {
-    const a = document.getElementById('back');
-    const r = a.getBoundingClientRect();
-    const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return !!el && a.contains(el);
+  // Visitors must never get stuck in a view.
+  await exitTests({
+    page,
+    pname,
+    base: BASE,
+    hash: 'tour',
+    root: '.psv-container',
+    ready: () => page.waitForSelector('.psv-container canvas', { timeout: 20000 }),
+    check,
+    shot,
   });
-  async function enterWalkFromHome() {
-    await page.goto(BASE + '?debug', { waitUntil: 'networkidle' });
-    await tapOrClick('a[href="#walk"]');
-    await page.waitForFunction(() => window.__walk, null, { timeout: 20000 });
-    await sleep(800);
-  }
-  async function lookAround() {
-    // Drag on the 3D view the way a visitor would (mouse drag / finger drag).
-    const box = await page.locator('.walk canvas').boundingBox();
-    const x = box.x + box.width * 0.7;
-    const y = box.y + box.height * 0.5;
-    if (pname === 'phone') {
-      await page.evaluate(([px, py]) => {
-        const c = document.querySelector('.walk canvas');
-        const o = (cx) => ({ pointerId: 3, pointerType: 'touch', clientX: cx, clientY: py, bubbles: true, isPrimary: true });
-        c.dispatchEvent(new PointerEvent('pointerdown', o(px)));
-        c.dispatchEvent(new PointerEvent('pointermove', o(px - 80)));
-        c.dispatchEvent(new PointerEvent('pointerup', o(px - 80)));
-      }, [x, y]);
-    } else {
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-      await page.mouse.move(x - 120, y, { steps: 5 });
-      await page.mouse.up();
-    }
-  }
-
-  // 1) Back arrow after looking around: goes home and doesn't add a history entry.
-  await enterWalkFromHome();
-  await lookAround();
-  const y0 = (await page.evaluate(() => window.__walk.pos())).yaw;
-  check(`${pname} drag-look turns the view`, Math.abs(y0) > 0.05, `yaw ${y0.toFixed(2)}`);
-  check(`${pname} walk: back arrow is on top`, await arrowOnTop());
-  const pointerLocked = await page.evaluate(() => !!document.pointerLockElement);
-  check(`${pname} walk: no pointer lock after clicking the view`, !pointerLocked);
-  const lenBefore = await page.evaluate(() => history.length);
-  await tapOrClick('#back');
-  await sleep(1200);
-  check(`${pname} walk: back arrow -> landing`, await homeShown(), page.url());
-  const lenAfter = await page.evaluate(() => history.length);
-  check(`${pname} walk: back arrow adds no history entry`, lenAfter === lenBefore, `${lenBefore} -> ${lenAfter}`);
-  check(`${pname} walk: torn down (no WebGL loop left)`, await page.evaluate(() => !document.querySelector('.walk')));
-  // Forward re-enters, Back leaves again (history is consistent, not a trap).
-  await page.goForward();
-  await sleep(1500);
-  check(`${pname} browser Forward re-enters walk`, await page.evaluate(() => !!document.querySelector('.walk')));
-  await page.goBack();
-  await sleep(1200);
-  check(`${pname} browser Back leaves walk`, await homeShown(), page.url());
-
-  // 2) Browser Back / swipe-back straight from walk.
-  await enterWalkFromHome();
-  await lookAround();
-  await page.goBack();
-  await sleep(1200);
-  check(`${pname} browser Back from walk -> landing`, await homeShown(), page.url());
-
-  // 3) Opened by a direct link to #walk: back arrow still gets out.
-  await page.goto(BASE + '?debug#walk', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.__walk, null, { timeout: 20000 });
-  await tapOrClick('#back');
-  await sleep(1000);
-  check(`${pname} direct #walk link: back arrow -> landing`, await homeShown(), page.url());
-
-  // 4) Esc leaves walk (keyboard).
-  if (pname === 'desktop') {
-    await enterWalkFromHome();
-    await page.keyboard.press('Escape');
-    await sleep(1200);
-    check(`${pname} Esc leaves walk`, await homeShown(), page.url());
-  }
-
-  // 5) Full screen: back arrow stays visible and works.
-  await enterWalkFromHome();
-  if (await page.locator('#fullscreen').isVisible()) {
-    await tapOrClick('#fullscreen');
-    await sleep(800);
-    const fs = await page.evaluate(() => !!document.fullscreenElement);
-    check(`${pname} full screen turns on`, fs);
-    check(`${pname} full screen: back arrow is on top`, await arrowOnTop());
-    await shot('walk-fullscreen');
-    await tapOrClick('#back');
-    await sleep(1200);
-    check(`${pname} full screen: back arrow -> landing`, await homeShown(), page.url());
-    await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
-  } else {
-    check(`${pname} full screen button present`, false, 'hidden');
-  }
 
   // Photos
   await page.goto(BASE + '#photos', { waitUntil: 'networkidle' });

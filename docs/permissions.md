@@ -41,7 +41,7 @@ Notes:
 
 - The site tests use **Playwright's bundled Chromium** in its own temporary profile. They never touch your normal browser, cookies or passwords.
 - Phone testing on your Wi-Fi (`npm run serve -- --host 0.0.0.0`) opens a port to your local network while it runs. Stop it afterwards. macOS may ask whether node may accept incoming connections.
-- Walk mode on phones asks for motion-sensor access (gyroscope) on iPhone when the visitor taps the gyro button. That is the visitor's choice; nothing to set here.
+- The 360 viewer on phones asks for motion-sensor access (gyroscope) on iPhone when the visitor taps the gyro button. That is the visitor's choice; nothing to set here.
 - Host logins (`npx vercel login`, `npx wrangler login`, GitHub) open your browser for **you** to sign in.
 
 ## Revoke when done
