@@ -104,4 +104,4 @@ Your plans, photos and renders stay on your computer. The `inputs/`, `work/` and
 
 ## License
 
-Not yet chosen; a license file will be added before this repo goes public.
+MIT. See [LICENSE](LICENSE).
